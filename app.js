@@ -19,30 +19,23 @@ import webhookRoutes from './routes/webhooks.js';
 
 const app = express();
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
-const allowedOrigins = [
-  'http://localhost:5174',
-  // 'https://your-frontend-domain.onrender.com',
-];
+const allowedOrigins = ['http://localhost:5173', 'http://localhost:5174'];
 
 app.use(
   cors({
     origin: function (origin, callback) {
-      // Allow requests with no origin (like mobile apps or Postman)
-      if (!origin) return callback(null, true);
-      if (allowedOrigins.indexOf(origin) === -1) {
-        return callback(
-          new Error('CORS policy violation: Origin not allowed'),
-          false,
-        );
+      if (!origin || allowedOrigins.indexOf(origin) !== -1) {
+        callback(null, true);
+      } else {
+        callback(new Error('Not allowed by CORS'));
       }
-      return callback(null, true);
     },
     credentials: true,
   }),
 );
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 app.use(morgan('dev'));
 app.use(helmet());
