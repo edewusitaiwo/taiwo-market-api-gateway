@@ -14,15 +14,10 @@ import paymentRoutes from './routes/payment.js';
 import reviewRoutes from './routes/review.js';
 import notificationRoutes from './routes/notification.js';
 import adminRoutes from './routes/admin.js';
+import wishlistRoutes from './routes/wishlist.js';
 import webhookRoutes from './routes/webhooks.js';
 
 const app = express();
-
-// app.use(
-//   '/api/v1/webhooks',
-//   express.raw({ type: 'application/json' }),
-//   webhookRoutes,
-// );
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -49,6 +44,7 @@ app.use('/api/v1/payments', paymentRoutes);
 app.use('/api/v1/reviews', reviewRoutes);
 app.use('/api/v1/notifications', notificationRoutes);
 app.use('/api/v1/admins', adminRoutes);
+app.use('/api/v1/wishlist', wishlistRoutes);
 
 app.get('/health', (req, res) => {
   res.status(200).json({
