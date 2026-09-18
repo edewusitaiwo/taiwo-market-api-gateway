@@ -3,7 +3,6 @@ import {
   fixRequestBody,
   responseInterceptor,
 } from 'http-proxy-middleware';
-import { token } from 'morgan';
 
 export const createServiceProxy = (target, basePath) =>
   createProxyMiddleware({
@@ -47,11 +46,14 @@ export const createServiceProxy = (target, basePath) =>
 
           if (match) {
             const rawToken = match[1];
-
             const cleanToken = decodeURIComponent(rawToken).trim();
-
+            console.log('rawToken:', rawToken);
+            console.log('cleanToken:', cleanToken);
             proxyReq.setHeader('Authorization', `Bearer ${cleanToken}`);
+          } else {
+            console.log('req.headers.cookie:', req.headers.cookie);
           }
+          console.log('Received nothing');
         }
 
         fixRequestBody(proxyReq, req);
