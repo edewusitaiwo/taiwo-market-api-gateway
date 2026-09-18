@@ -39,6 +39,7 @@ export const createServiceProxy = (target, basePath) =>
         // Normal requests — forward user's JWT
         if (req.headers.authorization) {
           proxyReq.setHeader('Authorization', req.headers.authorization);
+          console.log(req.headers.authorization);
         } else if (req.headers.cookie) {
           const match = req.headers.cookie.match(
             /(?:^|; )my_auth_token=([^;]*)/,
@@ -46,7 +47,7 @@ export const createServiceProxy = (target, basePath) =>
           if (match) {
             const cleanToken = decodeURIComponent(match[1]).trim();
             proxyReq.setHeader('Authorization', `Bearer ${cleanToken}`);
-            console.log(req.headers.authorization, cleanToken);
+            console.log(cleanToken);
           }
         }
 
