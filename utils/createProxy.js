@@ -49,37 +49,39 @@ export const createServiceProxy = (target, basePath) =>
           }
         }
 
+        console.log(req.headers.authorization);
+
         fixRequestBody(proxyReq, req);
       },
 
-      // proxyRes: responseInterceptor(
-      //   async (responseBuffer, proxyRes, req, res) => {
-      //     const backendResponseText = responseBuffer.toString('utf8');
+      proxyRes: responseInterceptor(
+        async (responseBuffer, proxyRes, req, res) => {
+          const backendResponseText = responseBuffer.toString('utf8');
 
-      //     if (req.path.endsWith('/login') && proxyRes.statusCode === 200) {
-      //       try {
-      //         const data = JSON.parse(backendResponseText);
+          if (req.path.endsWith('/login') && proxyRes.statusCode === 200) {
+            try {
+              const data = JSON.parse(backendResponseText);
 
-      //         const secretToken = data.token;
+              const secretToken = data.token;
 
-      //         res.setHeader(
-      //           'Set-Cookie',
-      //           `my_auth_token=${secretToken}; HttpOnly; Path=/; SameSite=None`,
-      //         );
+              res.setHeader(
+                'Set-Cookie',
+                `my_auth_token=${secretToken}; HttpOnly; Path=/; SameSite=None`,
+              );
 
-      //         return JSON.stringify({
-      //           success: true,
-      //           message: 'Logged in successfully!',
-      //           token: secretToken,
-      //           user: data.data.user,
-      //         });
-      //       } catch (e) {
-      //         return backendResponseText;
-      //       }
-      //     }
+              return JSON.stringify({
+                success: true,
+                message: 'Logged in successfully!',
+                token: secretToken,
+                user: data.data.user,
+              });
+            } catch (e) {
+              return backendResponseText;
+            }
+          }
 
-      //     return backendResponseText;
-      //   },
-      // ),
+          return backendResponseText;
+        },
+      ),
     },
   });
