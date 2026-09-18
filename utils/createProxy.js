@@ -46,10 +46,9 @@ export const createServiceProxy = (target, basePath) =>
           if (match) {
             const cleanToken = decodeURIComponent(match[1]).trim();
             proxyReq.setHeader('Authorization', `Bearer ${cleanToken}`);
+            console.log(req.headers.authorization, cleanToken);
           }
         }
-
-        console.log(req.headers.authorization);
 
         fixRequestBody(proxyReq, req);
       },
