@@ -15,9 +15,11 @@ import reviewRoutes from './routes/review.js';
 import notificationRoutes from './routes/notification.js';
 import adminRoutes from './routes/admin.js';
 import wishlistRoutes from './routes/wishlist.js';
-import webhookRoutes from './routes/webhooks.js';
+import cookieParser from 'cookie-parser';
 
 const app = express();
+
+app.use(cookieParser());
 
 const allowedOrigins = [
   'http://localhost:5173',
