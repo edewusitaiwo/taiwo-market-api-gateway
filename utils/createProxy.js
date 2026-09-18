@@ -29,9 +29,7 @@ export const createServiceProxy = (target, basePath) =>
           // req.body is a Buffer because of express.raw()
           if (req.body) {
             proxyReq.setHeader('Content-Type', 'application/json');
-
             proxyReq.setHeader('Content-Length', req.body.length);
-
             proxyReq.write(req.body);
           }
 
@@ -39,54 +37,49 @@ export const createServiceProxy = (target, basePath) =>
         }
 
         // Normal requests — forward user's JWT
-        if (req.headers.cookie) {
+        if (req.headers.authorization) {
+          proxyReq.setHeader('Authorization', req.headers.authorization);
+        } else if (req.headers.cookie) {
           const match = req.headers.cookie.match(
             /(?:^|; )my_auth_token=([^;]*)/,
           );
-
           if (match) {
-            const rawToken = match[1];
-            const cleanToken = decodeURIComponent(rawToken).trim();
-            console.log('rawToken:', rawToken);
-            console.log('cleanToken:', cleanToken);
+            const cleanToken = decodeURIComponent(match[1]).trim();
             proxyReq.setHeader('Authorization', `Bearer ${cleanToken}`);
-          } else {
-            console.log('req.headers.cookie:', req.headers.cookie);
           }
-          console.log('Received nothing');
         }
 
         fixRequestBody(proxyReq, req);
       },
 
-      proxyRes: responseInterceptor(
-        async (responseBuffer, proxyRes, req, res) => {
-          const backendResponseText = responseBuffer.toString('utf8');
+      // proxyRes: responseInterceptor(
+      //   async (responseBuffer, proxyRes, req, res) => {
+      //     const backendResponseText = responseBuffer.toString('utf8');
 
-          if (req.path.endsWith('/login') && proxyRes.statusCode === 200) {
-            try {
-              const data = JSON.parse(backendResponseText);
+      //     if (req.path.endsWith('/login') && proxyRes.statusCode === 200) {
+      //       try {
+      //         const data = JSON.parse(backendResponseText);
 
-              const secretToken = data.token;
+      //         const secretToken = data.token;
 
-              res.setHeader(
-                'Set-Cookie',
-                `my_auth_token=${secretToken}; HttpOnly; Path=/; SameSite=None`,
-              );
+      //         res.setHeader(
+      //           'Set-Cookie',
+      //           `my_auth_token=${secretToken}; HttpOnly; Path=/; SameSite=None`,
+      //         );
 
-              return JSON.stringify({
-                success: true,
-                message: 'Logged in successfully!',
-                token: secretToken,
-                user: data.data.user,
-              });
-            } catch (e) {
-              return backendResponseText;
-            }
-          }
+      //         return JSON.stringify({
+      //           success: true,
+      //           message: 'Logged in successfully!',
+      //           token: secretToken,
+      //           user: data.data.user,
+      //         });
+      //       } catch (e) {
+      //         return backendResponseText;
+      //       }
+      //     }
 
-          return backendResponseText;
-        },
-      ),
+      //     return backendResponseText;
+      //   },
+      // ),
     },
   });
