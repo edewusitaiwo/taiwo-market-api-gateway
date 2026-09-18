@@ -71,7 +71,7 @@ export const createServiceProxy = (target, basePath) =>
 
               res.setHeader(
                 'Set-Cookie',
-                `my_auth_token=${secretToken}; HttpOnly; Path=/; SameSite=Lax`,
+                `my_auth_token=${secretToken}; HttpOnly; Path=/; SameSite=None`,
               );
 
               return JSON.stringify({
