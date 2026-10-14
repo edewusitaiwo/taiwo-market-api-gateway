@@ -15,6 +15,7 @@ import reviewRoutes from './routes/review.js';
 import notificationRoutes from './routes/notification.js';
 import adminRoutes from './routes/admin.js';
 import wishlistRoutes from './routes/wishlist.js';
+import supportsRoutes from './routes/support.js';
 import cookieParser from 'cookie-parser';
 
 const app = express();
@@ -23,10 +24,7 @@ app.use(cookieParser());
 
 app.enable('trust proxy');
 
-const allowedOrigins = [
-  'http://localhost:5173',
-  'https://taiwo-market-store.onrender.com',
-];
+const allowedOrigins = ['http://localhost:5173', 'http://localhost:5174'];
 
 app.use(
   cors({
@@ -67,6 +65,8 @@ app.use('/api/v1/reviews', reviewRoutes);
 app.use('/api/v1/notifications', notificationRoutes);
 app.use('/api/v1/admins', adminRoutes);
 app.use('/api/v1/wishlist', wishlistRoutes);
+app.use('/api/v1/wishlist', wishlistRoutes);
+app.use('/api/v1/supports', supportsRoutes);
 
 app.get('/health', (req, res) => {
   res.status(200).json({
