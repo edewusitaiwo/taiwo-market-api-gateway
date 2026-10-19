@@ -40,6 +40,8 @@ app.use(
   }),
 );
 
+app.options('/*path', cors());
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
