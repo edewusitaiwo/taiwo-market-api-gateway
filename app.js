@@ -24,7 +24,10 @@ app.use(cookieParser());
 
 app.enable('trust proxy');
 
-const allowedOrigins = ['http://localhost:5173', `${process.env.FRONTEND_URL}`];
+const allowedOrigins = [
+  `${process.env.ADMIN_FRONTEND_URL}`,
+  `${process.env.FRONTEND_URL}`,
+];
 
 app.use(
   cors({
